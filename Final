@@ -1,0 +1,65 @@
+-- 1. Create the database
+CREATE DATABASE IF NOT EXISTS LibraryDB;
+USE LibraryDB;
+
+-- 2. Create table for Categories
+CREATE TABLE Categories (
+    CategoryID INT AUTO_INCREMENT PRIMARY KEY,
+    CategoryName VARCHAR(100) NOT NULL UNIQUE
+);
+
+-- 3. Create table for Authors
+CREATE TABLE Authors (
+    AuthorID INT AUTO_INCREMENT PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL
+);
+
+-- 4. Create table for Books
+CREATE TABLE Books (
+    BookID INT AUTO_INCREMENT PRIMARY KEY,
+    Title VARCHAR(200) NOT NULL,
+    ISBN VARCHAR(20) NOT NULL UNIQUE,
+    CategoryID INT NOT NULL,
+    PublishedYear YEAR,
+    CONSTRAINT FK_Books_Category FOREIGN KEY (CategoryID)
+        REFERENCES Categories(CategoryID)
+        ON DELETE CASCADE
+);
+
+-- 5. Many-to-Many relationship table between Books and Authors
+CREATE TABLE BookAuthors (
+    BookID INT NOT NULL,
+    AuthorID INT NOT NULL,
+    PRIMARY KEY (BookID, AuthorID),
+    CONSTRAINT FK_BookAuthors_Book FOREIGN KEY (BookID)
+        REFERENCES Books(BookID)
+        ON DELETE CASCADE,
+    CONSTRAINT FK_BookAuthors_Author FOREIGN KEY (AuthorID)
+        REFERENCES Authors(AuthorID)
+        ON DELETE CASCADE
+);
+
+-- 6. Create table for Members
+CREATE TABLE Members (
+    MemberID INT AUTO_INCREMENT PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Email VARCHAR(100) NOT NULL UNIQUE,
+    PhoneNumber VARCHAR(20)
+);
+
+-- 7. Create table for Borrowings
+CREATE TABLE Borrowings (
+    BorrowingID INT AUTO_INCREMENT PRIMARY KEY,
+    MemberID INT NOT NULL,
+    BookID INT NOT NULL,
+    BorrowDate DATE NOT NULL,
+    ReturnDate DATE,
+    CONSTRAINT FK_Borrowings_Member FOREIGN KEY (MemberID)
+        REFERENCES Members(MemberID)
+        ON DELETE CASCADE,
+    CONSTRAINT FK_Borrowings_Book FOREIGN KEY (BookID)
+        REFERENCES Books(BookID)
+        ON DELETE CASCADE
+);
